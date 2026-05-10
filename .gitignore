@@ -20,3 +20,5 @@ Thumbs.db
 .streamlit/secrets.toml
 *.xlsx
 *.pkl
+check_f1.py
+career_coach.zip

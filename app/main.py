@@ -175,35 +175,17 @@ hr { border-color: #3A3A5C !important; }
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("## AI Career Coach")
+    st.markdown(
+        '<p style="font-size:1.3rem;font-weight:800;color:#FFFFFF;'
+        'margin-bottom:0.2rem;">AI Career Coach</p>',
+        unsafe_allow_html=True
+    )
     st.markdown("---")
-
-    st.markdown("### Navigation")
-    st.page_link("main.py",                      label="Home")
-    st.page_link("pages/1_Form_Input.py",        label="Manual Input")
-    st.page_link("pages/2_Resume_Upload.py",     label="Resume Upload")
-    st.markdown("---")
-
-    with st.expander("About the Model"):
-        st.markdown("""
-        We trained a **Random Forest Classifier** on **8,000 student
-        profiles** across 25 career paths.
-
-        The model learned which combinations of skills, education,
-        and CGPA lead to which careers. At prediction time, **300
-        decision trees each vote** on the best career match — the
-        majority wins.
-
-        **Accuracy: 84.88%** on held-out test data.
-
-        *Built entirely offline — no external APIs.*
-        """)
-
-    if MODEL_READY:
-        st.success("Model Ready")
-    else:
-        st.error("Model not found. Run `python ml/train_model.py`")
-
+    # st.page_link("main.py",                  label="  Home",          icon="🏠")
+    # st.page_link("pages/1_Form_Input.py",    label="  Manual Input",  icon="📋")
+    # st.page_link("pages/2_Resume_Upload.py", label="  Resume Upload", icon="📄")
+    # st.markdown("---")
+    
 # ── Hero banner ───────────────────────────────────────────────────────────────
 badge_html = (
     '<span class="hero-badge">Model Ready — 84.88% Accuracy</span>'
@@ -260,30 +242,35 @@ with col_r:
     if st.button("Upload Your Resume", key="btn_resume"):
         st.switch_page("pages/2_Resume_Upload.py")
 
-# ── How it works ──────────────────────────────────────────────────────────────
+# ── What You Can Do ───────────────────────────────────────────────────────────
 st.markdown("---")
-st.markdown('<div class="section-header">How It Works</div>', unsafe_allow_html=True)
-st.markdown('<div class="section-sub">Four simple steps from input to career insights</div>',
+st.markdown('<div class="section-header">What You Can Do</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-sub">Everything our AI Career Coach offers — in one place</div>',
             unsafe_allow_html=True)
 
-steps = [
-    ("1", "Input",   "Fill the form or upload your PDF / TXT resume"),
-    ("2", "Extract", "Skills and GPA are extracted automatically"),
-    ("3", "Predict", "Random Forest (300 trees) votes on best career"),
-    ("4", "Results", "Top 3 careers + confidence scores + skill gaps"),
+row1 = [
+    ("📋", "Enter Your Profile",     "Fill the form or upload your PDF resume"),
+    ("🎯", "Career Predictions",     "Top 3 careers with confidence scores"),
+    ("📊", "All 25 Careers Ranked",  "Bar chart showing your match across all careers"),
+]
+row2 = [
+    ("🔍", "Skill Gap Analysis",     "See skills you have and skills you are missing"),
+    ("📚", "Free Course Suggestions","Get a free course for every missing skill"),
+    ("🗓️", "90-Day Upskilling Plan", "Week-by-week roadmap to become career-ready"),
 ]
 
-s1, s2, s3, s4 = st.columns(4, gap="medium")
-for col, (num, label, desc) in zip([s1, s2, s3, s4], steps):
-    with col:
-        st.markdown(f"""
-        <div class="step-card">
-            <div class="step-number">{num}</div>
-            <div class="step-label">{label}</div>
-            <div class="step-desc">{desc}</div>
-        </div>
-        """, unsafe_allow_html=True)
-
+for row in [row1, row2]:
+    c1, c2, c3 = st.columns(3, gap="medium")
+    for col, (num, label, desc) in zip([c1, c2, c3], row):
+        with col:
+            st.markdown(f"""
+            <div class="step-card">
+                <div style="font-size:2rem;margin-bottom:0.6rem;">{num}</div>
+                <div class="step-label">{label}</div>
+                <div class="step-desc">{desc}</div>
+            </div>
+            """, unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
 # ── Stats bar ─────────────────────────────────────────────────────────────────
 st.markdown("---")
 

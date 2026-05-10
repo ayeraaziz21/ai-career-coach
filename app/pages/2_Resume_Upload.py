@@ -4,6 +4,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 import streamlit as st
 import plotly.graph_objects as go
 
+from ml.roadmap_generator import generate_roadmap
+
 st.set_page_config(
     page_title="Career Predictor — Resume Upload",
     page_icon="📄",
@@ -262,37 +264,49 @@ except Exception as exc:
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("## AI Career Coach")
+    st.markdown(
+        '<p style="font-size:1.3rem;font-weight:800;color:#FFFFFF;'
+        'margin-bottom:0.2rem;">AI Career Coach</p>',
+        unsafe_allow_html=True
+    )
     st.markdown("---")
-    st.page_link("main.py",                  label="Home")
-    st.page_link("pages/1_Form_Input.py",    label="Manual Input")
-    st.page_link("pages/2_Resume_Upload.py", label="Resume Upload")
-    st.markdown("---")
-    st.success("Model Ready — 84.88% Accuracy")
+    # st.page_link("main.py",                  label="  Home",          icon="🏠")
+    # st.page_link("pages/1_Form_Input.py",    label="  Manual Input",  icon="📋")
+    # st.page_link("pages/2_Resume_Upload.py", label="  Resume Upload", icon="📄")
+    # st.markdown("---")
+    # with st.expander("About the Model"):
+    #     st.markdown("""
+    #     **Random Forest Classifier** trained on
+    #     **8,000 student profiles** across 25 career paths.
+
+    #     300 decision trees vote on the best career match.
+
+    #     **Accuracy: 84.88%** on held-out test data.
+
+    #     *Fully offline — no external APIs.*
+    #     """)
 
 # ── Page header ───────────────────────────────────────────────────────────────
 st.markdown("""
 <div class="page-header">
   <div class="page-title">Resume-Based Career Prediction</div>
-  <div class="page-subtitle">
-    Upload your PDF or TXT resume — skills are extracted automatically and matched against 25 career paths
-  </div>
+  
 </div>
 """, unsafe_allow_html=True)
 
 # ── Upload instructions ───────────────────────────────────────────────────────
-st.markdown("""
-<div class="info-card">
-  <div class="info-card-title">How Resume Parsing Works</div>
-  <ul>
-    <li>Upload a <strong>PDF</strong> or <strong>TXT</strong> resume (max 10 MB)</li>
-    <li>The parser scans for <strong>100+ skills</strong> using word-boundary regex matching</li>
-    <li>Your <strong>GPA / CGPA</strong> is extracted automatically if mentioned</li>
-    <li>Extracted skills feed directly into the <strong>Random Forest model</strong> (300 trees)</li>
-    <li>No data leaves your machine — fully <strong>offline and private</strong></li>
-  </ul>
-</div>
-""", unsafe_allow_html=True)
+# st.markdown("""
+# <div class="info-card">
+#   <div class="info-card-title">How Resume Parsing Works</div>
+#   <ul>
+#     <li>Upload a <strong>PDF</strong> or <strong>TXT</strong> resume (max 10 MB)</li>
+#     <li>The parser scans for <strong>100+ skills</strong> using word-boundary regex matching</li>
+#     <li>Your <strong>GPA / CGPA</strong> is extracted automatically if mentioned</li>
+#     <li>Extracted skills feed directly into the <strong>Random Forest model</strong> (300 trees)</li>
+#     <li>No data leaves your machine — fully <strong>offline and private</strong></li>
+#   </ul>
+# </div>
+# """, unsafe_allow_html=True)
 
 # ── File uploader ─────────────────────────────────────────────────────────────
 uploaded = st.file_uploader(
@@ -533,6 +547,53 @@ if "resume_result" in st.session_state:
             else:
                 st.success("Great match! Your resume already covers the key skills for this career.")
 
+    # ── 90-Day Upskilling Roadmap ─────────────────────────────────────────────
+    st.markdown("---")
+    st.markdown("## Your 90-Day Upskilling Roadmap")
+    selected_career = st.selectbox("Select a career to generate roadmap for:", top3)
+    missing_skills = result["skill_gap"].get(selected_career, [])
+    if missing_skills:
+            roadmap = generate_roadmap(missing_skills, selected_career)
+            if roadmap:
+                rows_html = ""
+                for i, item in enumerate(roadmap):
+                    bg = "#2A2A3E" if i % 2 == 0 else "#1E1E2E"
+                    rows_html += (
+                        f'<tr style="background:{bg};">'
+                        f'<td style="padding:8px;border-bottom:1px solid #3A3A5C;">Weeks {item["week_start"]}–{item["week_end"]}</td>'
+                        f'<td style="padding:8px;border-bottom:1px solid #3A3A5C;color:#A89EFF;font-weight:600">{item["skill"]}</td>'
+                        f'<td style="padding:8px;border-bottom:1px solid #3A3A5C;">{item["task"]}</td>'
+                        f'<td style="padding:8px;border-bottom:1px solid #3A3A5C;color:#00D4AA;">{item["hours"]} hrs</td>'
+                        f'<td style="padding:8px;border-bottom:1px solid #3A3A5C;">{item["resource"]}</td>'
+                        f'<td style="padding:8px;border-bottom:1px solid #3A3A5C;color:#FFB347;">{item["milestone"]}</td>'
+                        f'</tr>'
+                    )
+                table_html = (
+                    '<table style="width:100%;border-collapse:collapse;'
+                    'color:#E0E0E0;background:#1E1E2E;margin-top:12px;">'
+                    '<thead><tr style="background:#6C63FF;">'
+                    '<th style="padding:10px;text-align:left;color:white;">Week Range</th>'
+                    '<th style="padding:10px;text-align:left;color:white;">Skill</th>'
+                    '<th style="padding:10px;text-align:left;color:white;">Task</th>'
+                    '<th style="padding:10px;text-align:left;color:white;">Hours</th>'
+                    '<th style="padding:10px;text-align:left;color:white;">Free Resource</th>'
+                    '<th style="padding:10px;text-align:left;color:white;">Milestone</th>'
+                    '</tr></thead>'
+                    f'<tbody>{rows_html}</tbody>'
+                    '</table>'
+                )
+                st.markdown(table_html, unsafe_allow_html=True)
+                st.markdown(
+                    f'<p style="color:#00D4AA;margin-top:12px;">Complete this roadmap '
+                    f'in 90 days to become career-ready for <strong>{selected_career}'
+                    f'</strong></p>',
+                    unsafe_allow_html=True
+                )
+            else:
+                st.info("No roadmap available for the selected career.")
+    else:
+        st.success("You already have the key skills! Focus on building projects.")
+
     # ── Upload another ────────────────────────────────────────────────────────
     st.markdown("---")
     col_btn, _ = st.columns([1, 3])
@@ -543,11 +604,3 @@ if "resume_result" in st.session_state:
             st.session_state["uploader_key"] = new_key
             st.rerun()
 
-# ── Footer ────────────────────────────────────────────────────────────────────
-st.markdown(
-    '<div class="footer-note">'
-    'Skill extraction via word-boundary regex | Random Forest ML model trained on 8,000 profiles '
-    '| SE-412 AI CEP Project'
-    '</div>',
-    unsafe_allow_html=True,
-)
